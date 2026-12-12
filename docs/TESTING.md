@@ -50,8 +50,12 @@ This is a small smoke evaluation, not an accuracy benchmark or proof that all un
 
 The Playwright scenario covers signup, PDF upload, an actual local-model answer, citation inspection, missing-information behavior, replacement, mobile overflow, a second account's privacy, quarantine and deletion. It captures screenshots and records video in `test-results/`.
 
-An initial run found the Next.js external proxy's 30-second timeout: a cold answer was saved by the API but the browser received HTTP 500. The trace measured 30,008 ms. The proxy timeout is now 240 seconds. The scenario is rerun against this fix; final observed results are recorded below.
+An initial run found the Next.js external proxy's 30-second timeout: a cold answer was saved by the API but the browser received HTTP 500. The trace measured 30,008 ms. The proxy timeout is now 240 seconds. The complete scenario **passed** after this fix (one browser test, 8.1 minutes). It verified actual local-model answers, citation inspection, abstention, replacement to 28 days, clearing of old answers, a 390-pixel viewport overflow check, a second account's isolation and file-access denial, malicious-document quarantine, and deletion. No uncaught browser errors were observed. Recording and local inference together were substantially slower than the standalone live evaluation.
 
 ## Operational limits of this verification
 
 Docker is not installed in the verification environment, so `docker compose up --build` has not been executed here. The Compose configuration is reviewed and the Node production startup is used for browser verification. OCR, complex/merged table layouts, public deployment security, large concurrent workloads, backup erasure and broad adversarial model quality have not been validated.
+
+## GitHub verification
+
+The repository Verify workflow also completed successfully on GitHub: https://github.com/amartya-k/virallens-doc-chat/actions/runs/48939958561 . It ran installation, the 21-test suite, TypeScript checks, the production build and the production dependency audit.
