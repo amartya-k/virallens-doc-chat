@@ -8,7 +8,8 @@ export async function extract(bytes:Uint8Array,mime:string):Promise<PageText[]> 
     if(text.length>1_000_000) throw new Error('Document exceeds the 1 million character limit.');
     return [{page:1,text}];
   }
-  const pdf=await getDocument({data:new Uint8Array(bytes),useSystemFonts:true}).promise;
+  const task=getDocument({data:new Uint8Array(bytes),useSystemFonts:true});
+  const pdf=await task.promise;
   try {
     if(pdf.numPages>300) throw new Error('Please upload a PDF with at most 300 pages.');
     const pages:PageText[]=[]; let total=0;
@@ -34,7 +35,7 @@ export async function extract(bytes:Uint8Array,mime:string):Promise<PageText[]> 
     if(total<40) throw new Error('No readable text found. Scanned/image-only PDFs need OCR and are not supported in this version.');
     if(pages.length<pdf.numPages) throw new Error('Some pages contain no readable text. Use an OCR-processed PDF so no pages are silently omitted.');
     return pages;
-  } finally {await pdf.destroy();}
+  } finally {await task.destroy();}
 }
 
 export function chunkPages(pages:PageText[]) {
