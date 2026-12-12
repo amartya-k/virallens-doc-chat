@@ -50,9 +50,10 @@ const stop = new Set('what which when where how why who is are was were a an the
 export function terms(text:string) { return [...new Set((text.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).filter(t=>t.length>1&&!stop.has(t)))]; }
 export function lexical(question:string,text:string) { const q=terms(question); const words=new Set(terms(text)); return q.length ? q.filter(t=>words.has(t)).length/q.length : 0; }
 const normalize = (s:string) => s.normalize('NFKC').replace(/\s+/g,' ').trim();
+const numbers = (s:string) => (s.match(/-?\d+(?:[,.]\d+)*(?:%|\b)/g)||[]).map(n=>n.replace(/,/g,''));
 export function verifyAnswer(answer:ModelAnswer,evidence:Evidence[]) {
   if(answer.abstain || !answer.claims.length) return [];
   // Fail the whole response if even one citation or exact quote is invalid.
-  if(answer.claims.some(c=>!c.text.trim() || !evidence.some(e=>e.id===c.sourceId && normalize(e.text).includes(normalize(c.quote))))) return [];
+  if(answer.claims.some(c=>!c.text.trim() || !evidence.some(e=>e.id===c.sourceId && normalize(e.text).includes(normalize(c.quote))) || numbers(c.text).some(n=>!numbers(c.quote).includes(n)))) return [];
   return answer.claims.map(c=>({...c,source:evidence.find(e=>e.id===c.sourceId)!}));
 }

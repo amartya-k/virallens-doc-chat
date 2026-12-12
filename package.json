@@ -1,14 +1,29 @@
 {
-  "name": "virallens-doc-chat", "private": true, "version": "1.0.0",
-  "workspaces": ["apps/*"],
-  "engines": {"node": ">=24"},
+  "name": "virallens-doc-chat",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
     "build": "npm run build -w apps/api && npm run build -w apps/web",
     "start": "concurrently -k -n api,web \"npm run start -w apps/api\" \"npm run start -w apps/web\"",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run test -w apps/api",
-    "models": "tsx scripts/models.ts"
+    "models": "node --import tsx scripts/models.ts",
+    "fixtures": "node --import tsx scripts/fixtures.ts",
+    "test:e2e": "playwright test",
+    "test:live": "node --import tsx scripts/live-eval.ts"
   },
-  "devDependencies": {"concurrently": "^9.2.1", "tsx": "^4.21.0", "typescript": "^5.9.3"}
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "concurrently": "^9.2.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
 }

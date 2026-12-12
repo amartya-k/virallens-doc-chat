@@ -26,11 +26,11 @@ export default function Home(){
   const [pageText,setPageText]=useState('');const [selected,setSelected]=useState<string[]>([]);const [search,setSearch]=useState('');
   const [sidebar,setSidebar]=useState(false);const [deleteTarget,setDeleteTarget]=useState<Doc|null>(null);
   const fileInput=useRef<HTMLInputElement>(null);const replacing=useRef<string|null>(null);const bottom=useRef<HTMLDivElement>(null);
-  const docsSignature=useRef('');const activeRef=useRef<string|null>(null);const sourceRef=useRef<Source|null>(null);
+  const accountRef=useRef<string|null>(null);const docsSignature=useRef('');const activeRef=useRef<string|null>(null);const sourceRef=useRef<Source|null>(null);
   useEffect(()=>{activeRef.current=active;},[active]);useEffect(()=>{sourceRef.current=source;},[source]);
 
   async function refreshDocs(){
-    const next=await api<Doc[]>('/documents');
+    const account=accountRef.current;const next=await api<Doc[]>('/documents');if(account!==accountRef.current)return;
     const signature=next.map(d=>d.id+':'+d.version).sort().join('|');
     if(docsSignature.current&&docsSignature.current!==signature){
       setMessages([]);setSource(null);setNotice('Documents updated. Earlier answers were cleared to keep your information current.');
@@ -38,8 +38,8 @@ export default function Home(){
     }
     docsSignature.current=signature;setDocs(next);setSelected(s=>s.filter(id=>next.some(d=>d.id===id)));
   }
-  async function refreshChats(){setChats(await api<Chat[]>('/chats'));}
-  useEffect(()=>{void api<User>('/auth/me').then(setUser).catch(()=>{}).finally(()=>setLoading(false));void api<Health>('/health').then(setHealth).catch(()=>{});},[]);
+  async function refreshChats(){const account=accountRef.current;const next=await api<Chat[]>('/chats');if(account===accountRef.current)setChats(next);}
+  useEffect(()=>{void api<User>('/auth/me').then(u=>{accountRef.current=u.id;setUser(u);}).catch(()=>{}).finally(()=>setLoading(false));void api<Health>('/health').then(setHealth).catch(()=>{});},[]);
   useEffect(()=>{
     if(!user)return;
     void refreshDocs().catch(e=>setError(e.message));void refreshChats().catch(()=>{});
@@ -82,7 +82,7 @@ export default function Home(){
   const ready=docs.filter(d=>d.version>0);const activeChat=chats.find(c=>c.id===active);
 
   if(loading)return <main className="loading-screen"><Lens/><LoaderCircle className="spin" size={20}/></main>;
-  if(!user)return <Auth onAuth={setUser}/>;
+  if(!user)return <Auth onAuth={u=>{accountRef.current=u.id;setUser(u);}}/>;
   return <div className="workspace">
     <input aria-label="Upload document" ref={fileInput} type="file" accept=".pdf,.txt,.md" hidden onChange={e=>{const f=e.target.files?.[0];if(f)void uploadFile(f);}}/>
     {sidebar&&<button className="sidebar-shade" aria-label="Close menu" onClick={()=>setSidebar(false)}/>}
@@ -106,7 +106,7 @@ export default function Home(){
       <div className="sidebar-section"><span>CONVERSATIONS</span><MessageSquare size={13}/></div>
       <div className="chat-list">{chats.length?chats.map(c=><button key={c.id} className={'chat-item '+(active===c.id?'chat-active':'')} disabled={sending} onClick={()=>void openChat(c.id)}><MessageSquare size={14}/><span>{c.title}</span><ChevronRight size={12}/></button>):<p className="chat-empty">Your conversations will live here.</p>}</div>
       <div className="privacy-note"><ShieldCheck size={16}/><p>Yours, and only yours.<span>Your documents stay on this server.</span></p></div>
-      <div className="user-card"><span className="avatar">{user.name.slice(0,1).toUpperCase()}</span><div><strong>{user.name}</strong><span>Personal workspace</span></div><button title="Sign out" aria-label="Sign out" onClick={async()=>{await api('/auth/logout',{method:'POST'});setUser(null);setDocs([]);setChats([]);setMessages([]);setSelected([]);setActive(null);docsSignature.current='';}}><LogOut size={16}/></button></div>
+      <div className="user-card"><span className="avatar">{user.name.slice(0,1).toUpperCase()}</span><div><strong>{user.name}</strong><span>Personal workspace</span></div><button title="Sign out" aria-label="Sign out" disabled={sending||uploading} onClick={async()=>{await api('/auth/logout',{method:'POST'});accountRef.current=null;setSource(null);setNotice('');setError('');setUser(null);setDocs([]);setChats([]);setMessages([]);setSelected([]);setActive(null);docsSignature.current='';}}><LogOut size={16}/></button></div>
     </aside>
     <main className="main">
       <header className="topbar"><div><button className="icon-button mobile-only" aria-label="Open sidebar" onClick={()=>setSidebar(true)}><Menu size={20}/></button><span className="breadcrumb">Workspace</span><ChevronRight size={13}/><strong>{activeChat?.title||'New conversation'}</strong></div><div className="topbar-right"><span className={'model-status '+(health?.modelsReady?'online':'')}><i/>{health?.modelsReady?'Local models ready':'Models offline'}</span><span className="keycap">PRIVATE</span></div></header>

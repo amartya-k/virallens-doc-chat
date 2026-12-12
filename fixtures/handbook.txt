@@ -1,0 +1,13 @@
+NORTHSTAR EMPLOYEE HANDBOOK - 2026
+This is fictional sample data for testing, not actual employment policy.
+
+Benefit                    Full-time employees    Part-time employees
+Annual paid leave          20 days                10 days
+Remote working            3 days per week        1 day per week
+Training allowance        INR 25,000 per year    INR 10,000 per year
+
+The policy takes effect on January 1, 2026. Requests for paid leave must be submitted at least 7 days in advance.
+Remote working requires manager approval. Employees handling physical equipment must work on site.
+Unused training allowances expire on December 31 and cannot be exchanged for cash.
+
+This handbook does not specify health insurance benefits or parental leave. Ask HR for the current details.

@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { type Store, transaction, invalidateCorpus } from './store.js';
 import { type Models, type Evidence, cosine, lexical, verifyAnswer } from './models.js';
 import { extract, chunkPages } from './extract.js';
+import { hasModelControlInstructions } from './guard.js';
 
 const derive=promisify(scrypt);
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex');
@@ -84,7 +85,9 @@ export function createApp(db:Store,models:Models,options:{worker?:boolean;limits
         if(!job)break;
         db.prepare("UPDATE jobs SET status='processing' WHERE id=?").run(job.id);
         try {
-          const pages=await extract(job.bytes,job.mime);const parts=chunkPages(pages);const vectors:number[][]=[];
+          const pages=await extract(job.bytes,job.mime);
+          if(hasModelControlInstructions(pages.map(p=>p.text).join('\n')))throw new Error('Quarantined: potential model-control instructions detected. This document was not indexed. Review and remove those instructions before uploading again.');
+          const parts=chunkPages(pages);const vectors:number[][]=[];
           for(let i=0;i<parts.length;i+=12){
             if(!db.prepare('SELECT id FROM jobs WHERE id=?').get(job.id))break;
             vectors.push(...await models.embed(parts.slice(i,i+12).map(p=>p.text)));
